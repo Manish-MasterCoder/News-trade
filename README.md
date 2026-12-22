@@ -1,16 +1,16 @@
-# Market Ledger India
+# Market Ledger India · v2.4.0
 
 A responsive, editorial-style Indian market-news index. The project keeps its lightweight HTML, CSS and browser JavaScript frontend, with Vercel Node.js functions for feed parsing, normalisation, deduplication, health checks and scheduled refreshes.
 
 ## Features
 
 - Responsive newspaper-style design for desktop, tablet and mobile, with light/dark themes, large type and keyboard-accessible controls.
-- Category tabs are populated from available stories only. Sections without stories are hidden instead of displayed as empty tabs.
+- Category tabs are populated from available stories only. Sections without stories are hidden instead of displayed as empty tabs; the mobile Sections control is also hidden until at least one category has stories.
 - Each story has one primary category. Similar coverage from other publishers is grouped as additional links under the story instead of being duplicated into several desks.
 - Headline search, newest/top sorting, local saved-reading list, featured story, latest rail and publisher image previews when an approved feed supplies a safe image.
 - RSS and Atom parsing, including common media tags, Atom image enclosures and images embedded in feed summaries. Missing or blocked images use a designed placeholder.
-- Feed availability checks and a representative article-link check for every enabled feed connector that has a current article URL. The tester distinguishes reachable, restricted, not-found, redirect-blocked and unverified outcomes.
-- HTTPS publisher allowlists, controlled same-publisher redirects, XML DTD/entity rejection, a 2 MB response cap, timeouts, bounded item count, manual-refresh throttling and per-instance rate limiting.
+- Feed availability checks and a representative article-link check for every enabled feed connector that has a current article URL. The tester distinguishes reachable, restricted, not-found, redirect-blocked and unverified outcomes, and retains the publisher HTTP status in diagnostics.
+- HTTPS publisher allowlists, controlled same-publisher redirects, XML DTD/entity rejection, a 2 MB response cap, timeouts, bounded item count, manual-refresh throttling and per-instance rate limiting. Previously loaded headlines remain visible for up to 48 hours when a feed is unavailable or permission-blocked.
 - Restrictive Content Security Policy, HSTS, anti-framing, MIME-sniffing protection, Referrer-Policy and Permissions-Policy. No third-party scripts, tracking pixels, accounts, password handling or payment flows.
 - Vercel Schedules worker configured hourly in `Asia/Kolkata`.
 
@@ -84,7 +84,7 @@ npm run check
 - `GET /api/health`: returns feed checks and sampled article-link checks. `?refresh=1` first requests a fresh snapshot.
 - `POST /api/refresh`: private Vercel Schedules entrypoint. Do not call it from browser code.
 
-The health test checks a recent article URL from every enabled publisher when a current story exists, then checks additional links up to its bounded sample limit. It does not crawl every article in a publisher archive or imply that each NSE feed is a separate publisher. Some sites block `HEAD` requests, use bot checks or throttle automated clients. A `restricted` or `unverified` result is not proof that an article is broken; open the original publisher link in a normal browser to confirm.
+The health test checks a recent article URL from every enabled feed connector when a current story exists, then checks additional links up to its bounded sample limit. It does not crawl every article in a publisher archive or imply that each NSE feed is a separate publisher. Some sites block `HEAD` requests, use bot checks or throttle automated clients. A `restricted` or `unverified` result is not proof that an article is broken; open the original publisher link in a normal browser to confirm. Feed HTTP 401/403/407/429 responses are classified as restricted, 404/410 as not-found, and other errors remain generic feed errors.
 
 ## Operational and security limits
 
@@ -102,8 +102,21 @@ npm test
 npm run check
 ```
 
-See `QA_REPORT.md` for the automated tests and static checks run during this revision. Live publisher connectivity, deployed browser rendering and scheduled execution must be verified after deployment because external DNS, publisher access controls and hosting configuration cannot be fully tested in an offline build environment.
+See `QA_REPORT.md` for the automated tests and static checks run during this revision. The current package passes 30 automated tests and syntax checks. Live publisher connectivity, deployed browser rendering and scheduled execution must still be verified after deployment because the build environment could not resolve external publisher domains or run a browser against the local preview.
 
 ## Branding
 
 Market Ledger is an independent publication index. Its visual system is inspired by traditional financial newspapers, not a reproduction of The Wall Street Journal's logo or proprietary trade dress. It is not affiliated with NSE, BSE, SEBI, RBI or any listed publisher.
+
+## Official references checked for this release
+
+- NSE official RSS directory: https://www.nseindia.in/static/rss-feed
+- SEBI official RSS page: https://www.sebi.gov.in/rss.html
+- RBI official RSS page: https://www.rbi.org.in/Scripts/rss.aspx
+- The Economic Times RSS terms and directory: https://economictimes.indiatimes.com/rss.cms
+- Mint RSS terms and directory: https://www.livemint.com/static/rss
+- Business Standard RSS directory: https://www.business-standard.com/rss-feeds/listing
+- Financial Express RSS and syndication terms: https://www.financialexpress.com/syndication/
+- Moneycontrol terms of use: https://www.moneycontrol.com/cdata/termsofuse.php
+- Vercel Schedules configuration: https://domains.vercel.com/docs/schedules/configuration
+- Vercel Schedules handler behaviour: https://domains.vercel.com/docs/schedules/handle-runs

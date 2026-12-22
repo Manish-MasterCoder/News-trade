@@ -322,6 +322,7 @@ function renderNews() {
   holder.setAttribute('aria-busy', 'false');
   empty.hidden = results.length !== 0;
   $('#load-more').hidden = visible.length >= results.length || results.length === 0;
+  $('#clear-filters').hidden = state.articles.length === 0;
   $('#results-heading').textContent = state.savedOnly ? 'Your saved stories' : state.category === 'All' ? 'Latest market intelligence' : state.category;
   $('#saved-count').textContent = String(state.saved.size);
   if (!results.length && state.articles.length) $('#feed-status').textContent = 'No stories match your filters.';
@@ -337,6 +338,12 @@ function syncCategoryNavigation() {
     const label = category === 'All' ? 'Top Stories' : CATEGORY_LABELS[category] || category;
     button.textContent = label;
   });
+  const mobileNavToggle = $('#mobile-nav-toggle');
+  mobileNavToggle.hidden = available.size === 0;
+  if (!available.size) {
+    $('#category-links').classList.remove('open');
+    mobileNavToggle.setAttribute('aria-expanded', 'false');
+  }
   if (state.category !== 'All' && !available.has(state.category)) state.category = 'All';
   $$('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.category === state.category));
 }
@@ -480,6 +487,11 @@ async function loadNews({ force = false } = {}) {
       $('#feed-status').textContent = onlineSources > 0
         ? 'Feeds responded, but no recent stories were returned.'
         : 'The configured news feeds are not responding. Review the source monitor and try again.';
+      $('#empty-state h3').textContent = onlineSources > 0 ? 'No recent headlines yet' : 'No headlines are available';
+      $('#empty-state p').textContent = onlineSources > 0
+        ? 'The connected sources responded, but none has supplied a recent story in the current news window.'
+        : 'The configured feeds have not supplied a verified story. Check the source monitor or try again later.';
+      $('#clear-filters').hidden = true;
     }
   } catch (error) {
     $('#feed-status').textContent = state.articles.length
@@ -494,6 +506,7 @@ async function loadNews({ force = false } = {}) {
       $('#empty-state').hidden = false;
       $('#empty-state h3').textContent = 'The news desk is temporarily offline';
       $('#empty-state p').textContent = 'Try refreshing, or check the source monitor for connection details.';
+      $('#clear-filters').hidden = true;
     }
   } finally {
     if (button) button.disabled = false;
@@ -520,11 +533,13 @@ function renderHealthReport(report) {
     const strong = document.createElement('strong');
     strong.textContent = feed.name;
     const small = document.createElement('small');
-    small.textContent = feed.state === 'online' ? `${feed.itemCount} usable stories · ${feed.durationMs} ms · HTTP ${feed.httpStatus}` : (feed.error || 'Feed did not respond');
+    small.textContent = feed.state === 'online'
+      ? `${feed.itemCount} usable stories · ${feed.durationMs} ms · HTTP ${feed.httpStatus}`
+      : `${feed.error || 'Feed did not respond'}${feed.httpStatus ? ` · HTTP ${feed.httpStatus}` : ''}`;
     content.append(strong, small);
     const pill = document.createElement('span');
-    pill.className = `status-pill ${feed.state}`;
-    pill.textContent = feed.state;
+    pill.className = `status-pill ${feed.state === 'online' ? 'online' : 'error'}`;
+    pill.textContent = feed.state || 'unknown';
     line.append(content, pill);
     feedGroup.append(line);
   }
