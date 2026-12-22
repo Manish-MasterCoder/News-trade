@@ -1,3 +1,5 @@
+import { CATEGORY_NAMES, CATEGORY_LABELS, getVisibleCategories } from './shared/categories.js';
+
 const state = {
   articles: [],
   category: 'All',
@@ -10,11 +12,24 @@ const state = {
   healthTimer: null,
   refreshTimer: null,
   lastHealthAt: 0,
+  healthStarted: false,
+  sources: [],
 };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const categoryNames = ['All','Markets & Indices','Stocks & Companies','Economy & Policy','Banking & Finance','IPO & Listings','Mutual Funds & ETFs','Commodities & Currency','Global Markets','Regulation & Filings'];
+const categoryNames = ['All', ...CATEGORY_NAMES];
+const SAFE_ARTICLE_HOSTS = [
+  'nseindia.com', 'nseindia.in', 'sebi.gov.in', 'rbi.org.in', 'bseindia.com',
+  'economictimes.indiatimes.com', 'livemint.com', 'business-standard.com',
+  'financialexpress.com', 'thehindubusinessline.com', 'moneycontrol.com',
+  'cnbctv18.com', 'ndtvprofit.com', 'businesstoday.in',
+];
+const SAFE_IMAGE_HOSTS = [
+  'nseindia.com', 'nseindia.in', 'sebi.gov.in', 'rbi.org.in', 'bseindia.com',
+  'etimg.com', 'economictimes.indiatimes.com', 'livemint.com',
+  'business-standard.com', 'bsmedia.business-standard.com',
+];
 
 function readSaved() {
   try {
@@ -48,8 +63,9 @@ function formatDate(value, options = {}) {
 
 function relativeTime(value) {
   if (!value) return 'Time not supplied';
-  const minutes = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 60000));
-  if (!Number.isFinite(minutes)) return 'Time not supplied';
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return 'Time not supplied';
+  const minutes = Math.max(0, Math.round((Date.now() - timestamp) / 60000));
   if (minutes < 2) return 'Just published';
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
@@ -58,10 +74,28 @@ function relativeTime(value) {
   return `${days} day${days === 1 ? '' : 's'} ago`;
 }
 
+function hostAllowed(host, allowlist) {
+  const normalized = String(host || '').toLowerCase();
+  return allowlist.some((allowed) => normalized === allowed || normalized.endsWith(`.${allowed}`));
+}
+
 function safeImageUrl(value) {
   try {
+    if (typeof value !== 'string' || value.length > 2048) return null;
     const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) return null;
+    if (!hostAllowed(url.hostname, SAFE_IMAGE_HOSTS)) return null;
+    return url.toString();
+  } catch { return null; }
+}
+
+function safeArticleUrl(value) {
+  try {
+    if (typeof value !== 'string' || value.length > 2048) return null;
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) return null;
+    if (!hostAllowed(url.hostname, SAFE_ARTICLE_HOSTS)) return null;
+    url.hash = '';
     return url.toString();
   } catch { return null; }
 }
@@ -74,9 +108,13 @@ function createImage(article, lead = false) {
     const image = document.createElement('img');
     image.src = imageUrl;
     image.alt = `Publisher-supplied image for: ${article.title}`;
-    image.loading = 'lazy';
+    image.loading = lead ? 'eager' : 'lazy';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
+    image.width = 1200;
+    image.height = 675;
+    image.sizes = lead ? '(max-width: 820px) 100vw, 62vw' : '(max-width: 820px) 100vw, 34vw';
+    if (lead) image.fetchPriority = 'high';
     image.addEventListener('error', () => {
       wrapper.replaceChildren(createFallbackImage(article.category));
     }, { once: true });
@@ -97,10 +135,18 @@ function createFallbackImage(category = 'Markets') {
 }
 
 function makeExternalLink(url, title, className = '') {
+  const safeUrl = safeArticleUrl(url);
+  if (!safeUrl) {
+    const unavailable = document.createElement('span');
+    unavailable.textContent = title || 'Original publisher link unavailable';
+    if (className) unavailable.className = className;
+    return unavailable;
+  }
   const anchor = document.createElement('a');
-  anchor.href = url;
+  anchor.href = safeUrl;
   anchor.target = '_blank';
   anchor.rel = 'noopener noreferrer nofollow';
+  anchor.referrerPolicy = 'no-referrer';
   anchor.textContent = title;
   if (className) anchor.className = className;
   return anchor;
@@ -282,7 +328,21 @@ function renderNews() {
   else if (state.articles.length) $('#feed-status').textContent = `${results.length} unique stories · ${new Set(state.articles.map((article) => article.sourceId)).size} responding sources`;
 }
 
+function syncCategoryNavigation() {
+  const available = new Set(getVisibleCategories(state.articles));
+  $$('.nav-link').forEach((button) => {
+    const category = button.dataset.category;
+    button.hidden = category !== 'All' && !available.has(category);
+    button.classList.toggle('active', category === state.category);
+    const label = category === 'All' ? 'Top Stories' : CATEGORY_LABELS[category] || category;
+    button.textContent = label;
+  });
+  if (state.category !== 'All' && !available.has(state.category)) state.category = 'All';
+  $$('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.category === state.category));
+}
+
 function renderAll() {
+  syncCategoryNavigation();
   renderLead();
   renderLatestRail();
   renderNews();
@@ -303,50 +363,99 @@ function toggleSaved(id) {
 function renderSourceMiniList(sourceChecks = [], sources = []) {
   const holder = $('#source-mini-list');
   holder.replaceChildren();
-  const sourcesById = new Map(sources.map((source) => [source.id, source]));
   const checksById = new Map(sourceChecks.map((check) => [check.id, check]));
-  const list = sourceChecks.slice(0, 5);
-  if (!list.length) {
-    const row = document.createElement('div');
-    row.className = 'source-mini-row';
-    row.textContent = 'No active feeds are configured.';
-    holder.append(row);
-  }
-  for (const check of list) {
+  for (const source of sources) {
+    const check = checksById.get(source.id);
     const row = document.createElement('div');
     row.className = 'source-mini-row';
     const name = document.createElement('span');
-    name.textContent = sourcesById.get(check.id)?.shortName || check.name;
+    name.textContent = source.shortName || source.name;
     const status = document.createElement('span');
-    status.className = `status-pill ${check.state}`;
-    status.textContent = check.state === 'online' ? 'Online' : 'Issue';
+    let label = 'Link only';
+    let statusClass = 'pending';
+    if (source.connectorStatus === 'permission-required') {
+      label = 'Permission';
+    } else if (source.enabled) {
+      label = check?.state === 'online' ? 'Online' : check ? 'Feed issue' : 'Checking';
+      statusClass = check?.state === 'online' ? 'online' : check ? 'error' : 'pending';
+    } else if (source.connectorStatus === 'not-configured') {
+      label = 'Not configured';
+    }
+    status.className = `status-pill ${statusClass}`;
+    status.textContent = label;
+    status.title = source.note || source.kind || '';
     row.append(name, status);
     holder.append(row);
   }
-  const blocked = sources.filter((source) => source.permissionRequired && !source.permissionGranted);
-  if (blocked.length) {
+  if (!sources.length) {
     const row = document.createElement('div');
     row.className = 'source-mini-row';
-    const label = document.createElement('span');
-    label.textContent = 'Newspaper feeds';
-    const status = document.createElement('span');
-    status.className = 'status-pill pending';
-    status.textContent = 'Permission';
-    row.append(label, status);
+    row.textContent = 'Publisher directory is unavailable.';
     holder.append(row);
   }
 }
 
+function renderPublisherDirectory(sources = [], sourceChecks = []) {
+  const holder = $('.publisher-links');
+  if (!holder) return;
+  holder.replaceChildren();
+  const checksById = new Map(sourceChecks.map((check) => [check.id, check]));
+  const groups = new Map();
+  for (const source of sources) {
+    if (!source.website) continue;
+    const key = source.id?.startsWith('nse-') ? 'nse-group' : source.id;
+    if (!groups.has(key)) groups.set(key, { source, feeds: [] });
+    groups.get(key).feeds.push(source);
+  }
+  for (const group of groups.values()) {
+    const source = group.source;
+    const publisherUrl = safeArticleUrl(source.website);
+    if (!publisherUrl) continue;
+    const link = document.createElement('a');
+    link.href = publisherUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer nofollow';
+    link.referrerPolicy = 'no-referrer';
+    const label = document.createElement('span');
+    label.className = 'publisher-name';
+    label.textContent = source.id?.startsWith('nse-') ? 'NSE' : (source.shortName || source.name);
+    const status = document.createElement('span');
+    status.className = 'publisher-status';
+    const required = group.feeds.some((item) => item.connectorStatus === 'permission-required');
+    const enabled = group.feeds.filter((item) => item.enabled);
+    const checks = enabled.map((item) => checksById.get(item.id)).filter(Boolean);
+    const online = checks.filter((item) => item.state === 'online').length;
+    if (required) {
+      status.textContent = 'Syndication approval needed';
+      status.classList.add('pending');
+    } else if (enabled.length) {
+      status.textContent = checks.length === enabled.length
+        ? `${online}/${enabled.length} feeds online`
+        : `${checks.length}/${enabled.length} feeds checked`;
+      status.classList.add(checks.length === enabled.length && online === enabled.length ? 'online' : 'pending');
+    } else if (group.feeds.some((item) => item.note && /licen[cs]e|permission|approval/i.test(item.note))) {
+      status.textContent = 'Rights review needed';
+      status.classList.add('pending');
+    } else {
+      status.textContent = 'Direct link only';
+    }
+    link.append(label, status);
+    holder.append(link);
+  }
+}
+
 function renderStatus(data) {
-  const checks = data.sourceChecks || [];
+  const checks = Array.isArray(data.sourceChecks) ? data.sourceChecks : [];
   const online = checks.filter((source) => source.state === 'online').length;
   const failed = checks.length - online;
   $('#feed-count').textContent = `${online}/${checks.length} sources online`;
   $('#last-updated').textContent = `Updated ${formatDate(data.updatedAt, { hour: '2-digit', minute: '2-digit' })}`;
   $('#front-page-date').textContent = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
-  $('#source-summary').textContent = `${online} online · ${failed} with issues · ${data.articles.length} unique stories`;
+  $('#source-summary').textContent = `${online} online · ${failed} with issues · ${(Array.isArray(data.articles) ? data.articles.length : 0)} unique stories`;
   $('#health-led').classList.toggle('online', checks.length > 0 && failed === 0);
-  renderSourceMiniList(checks, data.sources || []);
+  state.sources = Array.isArray(data.sources) ? data.sources : [];
+  renderSourceMiniList(checks, state.sources);
+  renderPublisherDirectory(state.sources, checks);
 }
 
 async function loadNews({ force = false } = {}) {
@@ -357,7 +466,12 @@ async function loadNews({ force = false } = {}) {
     const response = await fetch(`/api/news${force ? '?refresh=1' : ''}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || `News service returned ${response.status}`);
-    state.articles = Array.isArray(payload.articles) ? payload.articles : [];
+    state.articles = Array.isArray(payload.articles) ? payload.articles.filter((article) => {
+      return article && typeof article.title === 'string' && article.title.trim()
+        && safeArticleUrl(article.url) && CATEGORY_NAMES.includes(article.category)
+        && typeof article.sourceId === 'string' && typeof article.source === 'string';
+    }) : [];
+    if (state.category !== 'All' && !getVisibleCategories(state.articles).includes(state.category)) state.category = 'All';
     state.page = 1;
     renderStatus(payload);
     renderAll();
@@ -368,15 +482,25 @@ async function loadNews({ force = false } = {}) {
         : 'The configured news feeds are not responding. Review the source monitor and try again.';
     }
   } catch (error) {
-    $('#feed-status').textContent = 'The news service is temporarily unavailable.';
-    toast(error.message || 'Unable to connect to the news service.');
-    $('#news-grid').setAttribute('aria-busy', 'false');
-    $('#news-grid').replaceChildren();
-    $('#empty-state').hidden = false;
-    $('#empty-state h3').textContent = 'The news desk is temporarily offline';
-    $('#empty-state p').textContent = 'Try refreshing, or check the source monitor for connection details.';
+    $('#feed-status').textContent = state.articles.length
+      ? 'A refresh failed. Showing the last successfully loaded headlines.'
+      : 'The news service is temporarily unavailable.';
+    toast('The news service could not refresh.');
+    if (state.articles.length) {
+      renderAll();
+    } else {
+      $('#news-grid').setAttribute('aria-busy', 'false');
+      $('#news-grid').replaceChildren();
+      $('#empty-state').hidden = false;
+      $('#empty-state h3').textContent = 'The news desk is temporarily offline';
+      $('#empty-state p').textContent = 'Try refreshing, or check the source monitor for connection details.';
+    }
   } finally {
     if (button) button.disabled = false;
+    if (!state.healthStarted) {
+      state.healthStarted = true;
+      window.setTimeout(() => runHealthTest({ open: false, refresh: false }), 1200);
+    }
   }
 }
 
@@ -386,9 +510,10 @@ function renderHealthReport(report) {
   const feedGroup = document.createElement('section');
   feedGroup.className = 'health-group';
   const feedTitle = document.createElement('h3');
-  feedTitle.textContent = `Feed endpoints (${report.summary.feedsOnline}/${report.summary.feedsTotal} online)`;
+  const summary = report.summary || {};
+  feedTitle.textContent = `Feed endpoints (${summary.feedsOnline || 0}/${summary.feedsTotal || 0} online)`;
   feedGroup.append(feedTitle);
-  for (const feed of report.feeds) {
+  for (const feed of (report.feeds || [])) {
     const line = document.createElement('div');
     line.className = 'health-line';
     const content = document.createElement('div');
@@ -406,14 +531,14 @@ function renderHealthReport(report) {
   const linkGroup = document.createElement('section');
   linkGroup.className = 'health-group';
   const linkTitle = document.createElement('h3');
-  linkTitle.textContent = `Sample article links (${report.summary.articleLinksTested} tested)`;
+  linkTitle.textContent = `Sample article links (${summary.articleLinksTested || 0} tested)`;
   linkGroup.append(linkTitle);
-  for (const link of report.articleLinks) {
+  for (const link of (report.articleLinks || [])) {
     const line = document.createElement('div');
     line.className = 'health-line';
     const content = document.createElement('div');
     const strong = document.createElement('strong');
-    strong.textContent = link.title;
+    strong.textContent = `${link.source ? `${link.source} · ` : ''}${link.title || 'Article link'}`;
     const small = document.createElement('small');
     small.textContent = link.message || (link.httpStatus ? `HTTP ${link.httpStatus} · ${link.durationMs} ms` : 'Publisher did not confirm this link');
     content.append(strong, small);
@@ -423,7 +548,7 @@ function renderHealthReport(report) {
     line.append(content, pill);
     linkGroup.append(line);
   }
-  if (!report.articleLinks.length) {
+  if (!(report.articleLinks || []).length) {
     const line = document.createElement('p');
     line.className = 'muted-copy';
     line.textContent = 'No active article URLs were available to test.';
@@ -433,7 +558,7 @@ function renderHealthReport(report) {
   $('#health-checked-at').textContent = `Checked ${formatDate(report.checkedAt, { dateStyle: 'medium', timeStyle: 'short' })}. Article tests are a sample, not a guarantee that every publisher page will remain online.`;
 }
 
-async function runHealthTest({ open = true } = {}) {
+async function runHealthTest({ open = true, refresh = false } = {}) {
   const button = $('#run-health');
   if (button) {
     button.disabled = true;
@@ -442,16 +567,17 @@ async function runHealthTest({ open = true } = {}) {
   if (open) $('#source-drawer').hidden = false;
   $('#health-report').textContent = 'Checking feed endpoints and recent article links…';
   try {
-    const response = await fetch('/api/health', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const response = await fetch(`/api/health${refresh ? '?refresh=1' : ''}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const report = await response.json();
     if (!response.ok) throw new Error(report.error || `Health service returned ${response.status}`);
     renderHealthReport(report);
     state.lastHealthAt = Date.now();
-    const allOkay = report.summary.feedsFailed === 0
-      && report.summary.articleLinksUnavailable === 0
-      && report.summary.articleLinksRestricted === 0
-      && report.summary.articleLinksUnverified === 0;
-    $('#health-led').classList.toggle('online', report.summary.feedsFailed === 0);
+    const summary = report.summary || {};
+    const allOkay = summary.feedsFailed === 0
+      && summary.articleLinksUnavailable === 0
+      && summary.articleLinksRestricted === 0
+      && summary.articleLinksUnverified === 0;
+    $('#health-led').classList.toggle('online', (summary.feedsFailed || 0) === 0);
     toast(allOkay ? 'All tested feeds and sampled article links responded.' : 'Health test finished. Review restricted or unverified links in the report.');
   } catch (error) {
     $('#health-report').textContent = error.message || 'The health test could not complete.';
@@ -469,7 +595,8 @@ async function runHealthTest({ open = true } = {}) {
 }
 
 function setCategory(category) {
-  state.category = categoryNames.includes(category) ? category : 'All';
+  const available = new Set(getVisibleCategories(state.articles));
+  state.category = categoryNames.includes(category) && (category === 'All' || available.has(category)) ? category : 'All';
   state.savedOnly = false;
   $('#saved-filter').setAttribute('aria-pressed', 'false');
   $$('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.category === state.category));
@@ -500,7 +627,7 @@ function configureEvents() {
     document.querySelector('.control-deck').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#refresh-button').addEventListener('click', () => loadNews({ force: true }));
-  $('#run-health').addEventListener('click', () => runHealthTest({ open: true }));
+  $('#run-health').addEventListener('click', () => runHealthTest({ open: true, refresh: true }));
   $('#close-health').addEventListener('click', () => { $('#source-drawer').hidden = true; });
   $('#load-more').addEventListener('click', () => { state.page += 1; renderNews(); });
   $('#clear-filters').addEventListener('click', () => {
@@ -546,8 +673,7 @@ function initialize() {
   // The hourly Vercel schedule refreshes the feeds server-side; this keeps an
   // already-open tab current without hammering the publisher feeds directly.
   state.refreshTimer = window.setInterval(() => loadNews(), 10 * 60 * 1000);
-  window.setTimeout(() => runHealthTest({ open: false }), 3500);
-  state.healthTimer = window.setInterval(() => runHealthTest({ open: false }), 30 * 60 * 1000);
+  state.healthTimer = window.setInterval(() => runHealthTest({ open: false, refresh: false }), 30 * 60 * 1000);
 }
 
 initialize();

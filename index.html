@@ -54,7 +54,7 @@
     <div class="wrap market-band-inner">
       <div class="market-band-label"><span class="band-symbol">●</span> MARKET WIRE</div>
       <p>Headlines from exchanges, regulators and authorised financial publishers</p>
-      <div class="market-band-right"><span id="feed-count">Checking sources</span><span class="band-separator">/</span><span>Auto refresh enabled</span></div>
+      <div class="market-band-right"><span id="feed-count">Checking sources</span><span class="band-separator">/</span><span>Hourly source refresh · live tab updates</span></div>
     </div>
   </section>
 
@@ -63,15 +63,15 @@
       <button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="category-links">Sections <span aria-hidden="true">⌄</span></button>
       <div class="category-links" id="category-links">
         <button class="nav-link active" type="button" data-category="All">Top Stories</button>
-        <button class="nav-link" type="button" data-category="Markets & Indices">Markets</button>
-        <button class="nav-link" type="button" data-category="Stocks & Companies">Companies</button>
-        <button class="nav-link" type="button" data-category="Economy & Policy">Economy</button>
-        <button class="nav-link" type="button" data-category="Banking & Finance">Banking</button>
-        <button class="nav-link" type="button" data-category="IPO & Listings">IPO</button>
-        <button class="nav-link" type="button" data-category="Mutual Funds & ETFs">Funds & ETFs</button>
-        <button class="nav-link" type="button" data-category="Commodities & Currency">Commodities</button>
-        <button class="nav-link" type="button" data-category="Global Markets">Global</button>
-        <button class="nav-link" type="button" data-category="Regulation & Filings">Regulation</button>
+        <button class="nav-link" type="button" hidden data-category="Markets & Indices">Markets</button>
+        <button class="nav-link" type="button" hidden data-category="Stocks & Companies">Companies</button>
+        <button class="nav-link" type="button" hidden data-category="Economy & Policy">Economy</button>
+        <button class="nav-link" type="button" hidden data-category="Banking & Finance">Banking</button>
+        <button class="nav-link" type="button" hidden data-category="IPO & Listings">IPO</button>
+        <button class="nav-link" type="button" hidden data-category="Mutual Funds & ETFs">Funds & ETFs</button>
+        <button class="nav-link" type="button" hidden data-category="Commodities & Currency">Commodities</button>
+        <button class="nav-link" type="button" hidden data-category="Global Markets">Global</button>
+        <button class="nav-link" type="button" hidden data-category="Regulation & Filings">Regulation</button>
       </div>
     </div>
   </nav>
@@ -175,14 +175,20 @@
         <section class="sidebar-card publisher-card">
           <div class="sidebar-card-head"><span class="eyebrow">PUBLISHER DIRECTORY</span><span class="tiny-rule"></span></div>
           <h3>Trusted reading sources</h3>
-          <div class="publisher-links">
-            <a href="https://www.economictimes.indiatimes.com/markets" target="_blank" rel="noopener noreferrer">Economic Times <span>↗</span></a>
-            <a href="https://www.livemint.com/market" target="_blank" rel="noopener noreferrer">Mint <span>↗</span></a>
-            <a href="https://www.business-standard.com/markets" target="_blank" rel="noopener noreferrer">Business Standard <span>↗</span></a>
-            <a href="https://www.moneycontrol.com/news/business/markets/" target="_blank" rel="noopener noreferrer">Moneycontrol <span>↗</span></a>
-            <a href="https://www.financialexpress.com/market/" target="_blank" rel="noopener noreferrer">Financial Express <span>↗</span></a>
-            <a href="https://www.thehindubusinessline.com/markets/" target="_blank" rel="noopener noreferrer">BusinessLine <span>↗</span></a>
-            <a href="https://www.cnbctv18.com/market/" target="_blank" rel="noopener noreferrer">CNBC-TV18 <span>↗</span></a>
+          <div class="publisher-links" aria-live="polite">
+            <a href="https://www.nseindia.in/static/rss-feed" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">NSE</span><span class="publisher-status">Connector configured · check pending</span></a>
+            <a href="https://www.bseindia.com/corporates/ann.html" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">BSE</span><span class="publisher-status">Connector configured · check pending</span></a>
+            <a href="https://www.sebi.gov.in/rss.html" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">SEBI</span><span class="publisher-status">Connector configured · check pending</span></a>
+            <a href="https://www.rbi.org.in/Scripts/rss.aspx" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">RBI</span><span class="publisher-status">Connector configured · check pending</span></a>
+            <a href="https://economictimes.indiatimes.com/markets" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">Economic Times</span><span class="publisher-status">Syndication permission required</span></a>
+            <a href="https://www.livemint.com/market" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">Mint</span><span class="publisher-status">Syndication permission required</span></a>
+            <a href="https://www.business-standard.com/markets" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">Business Standard</span><span class="publisher-status">Publisher approval required</span></a>
+            <a href="https://www.financialexpress.com/market/" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">Financial Express</span><span class="publisher-status">Syndication licence required</span></a>
+            <a href="https://www.moneycontrol.com/news/business/markets/" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">Moneycontrol</span><span class="publisher-status">Direct link only</span></a>
+            <a href="https://www.thehindubusinessline.com/markets/" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">BusinessLine</span><span class="publisher-status">Direct link only</span></a>
+            <a href="https://www.cnbctv18.com/market/" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">CNBC-TV18</span><span class="publisher-status">Direct link only</span></a>
+            <a href="https://www.ndtvprofit.com/markets" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">NDTV Profit</span><span class="publisher-status">Direct link only</span></a>
+            <a href="https://www.businesstoday.in/markets" target="_blank" rel="noopener noreferrer nofollow" referrerpolicy="no-referrer"><span class="publisher-name">Business Today</span><span class="publisher-status">Direct link only</span></a>
           </div>
           <p class="health-footnote">Publisher feeds that require syndication rights remain disabled until approved.</p>
         </section>

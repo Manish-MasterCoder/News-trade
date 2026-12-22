@@ -51,7 +51,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; child-src 'none'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: https:; media-src 'none'; manifest-src 'self'; connect-src 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; child-src 'none'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: https://nseindia.com https://*.nseindia.com https://sebi.gov.in https://*.sebi.gov.in https://rbi.org.in https://*.rbi.org.in https://bseindia.com https://*.bseindia.com https://etimg.com https://*.etimg.com https://economictimes.indiatimes.com https://*.economictimes.indiatimes.com https://livemint.com https://*.livemint.com https://business-standard.com https://*.business-standard.com; media-src 'none'; manifest-src 'self'; connect-src 'self'; upgrade-insecure-requests"
         },
         {
           "key": "X-XSS-Protection",

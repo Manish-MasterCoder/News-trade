@@ -1,36 +1,52 @@
 # Market Ledger India
 
-A responsive, newspaper-style Indian market-news index. The frontend is plain HTML, CSS and browser JavaScript. The feed normalizer, API routes, and hourly refresh worker run as Vercel Node.js functions.
+A responsive, editorial-style Indian market-news index. The project keeps its lightweight HTML, CSS and browser JavaScript frontend, with Vercel Node.js functions for feed parsing, normalisation, deduplication, health checks and scheduled refreshes.
 
-## What is included
+## Features
 
-- Large editorial typography, warm paper palette, optional dark theme, desktop/tablet/mobile layouts.
-- News sections for markets, companies, the economy, banking, IPOs, funds, commodities, global markets, and regulation.
-- Headline search, newest/top sorting, a local reading list, featured story, latest rail, and image previews when the feed supplies an approved image. A designed placeholder is used when no image is supplied.
-- One primary category per article. Similar cross-publisher headlines are grouped under one story with separate original-source links.
-- Feed health diagnostics plus a sample check of up to eight recent article URLs. The checker distinguishes reachable, restricted, not-found, redirect-blocked and unverified states.
-- HTTPS-only publisher allowlists, controlled same-publisher redirects, feed response size limits, request timeouts, input cleaning, no third-party scripts, a restrictive Content Security Policy and standard security headers.
-- A Vercel Schedules hourly job configured for Asia/Kolkata.
+- Responsive newspaper-style design for desktop, tablet and mobile, with light/dark themes, large type and keyboard-accessible controls.
+- Category tabs are populated from available stories only. Sections without stories are hidden instead of displayed as empty tabs.
+- Each story has one primary category. Similar coverage from other publishers is grouped as additional links under the story instead of being duplicated into several desks.
+- Headline search, newest/top sorting, local saved-reading list, featured story, latest rail and publisher image previews when an approved feed supplies a safe image.
+- RSS and Atom parsing, including common media tags, Atom image enclosures and images embedded in feed summaries. Missing or blocked images use a designed placeholder.
+- Feed availability checks and a representative article-link check for every enabled feed connector that has a current article URL. The tester distinguishes reachable, restricted, not-found, redirect-blocked and unverified outcomes.
+- HTTPS publisher allowlists, controlled same-publisher redirects, XML DTD/entity rejection, a 2 MB response cap, timeouts, bounded item count, manual-refresh throttling and per-instance rate limiting.
+- Restrictive Content Security Policy, HSTS, anti-framing, MIME-sniffing protection, Referrer-Policy and Permissions-Policy. No third-party scripts, tracking pixels, accounts, password handling or payment flows.
+- Vercel Schedules worker configured hourly in `Asia/Kolkata`.
 
-## Publisher and content permissions
+## News and publisher sources
 
-The default active feed connectors are official market/regulatory sources:
+### Enabled feed connectors
 
-- NSE announcements: https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml
-- SEBI: https://www.sebi.gov.in/sebirss.xml
-- RBI press releases: https://www.rbi.org.in/pressreleases_rss.xml
+The default registry includes official exchange/regulator/central-bank feeds. A feed being listed is not a guarantee of continued availability; the live state is shown in the Source Monitor.
 
-Newspaper connectors are included but **disabled by default**:
+- NSE announcements: `https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml`
+- NSE financial results: `https://nsearchives.nseindia.com/content/RSS/Financial_Results.xml`
+- NSE board meetings: `https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml`
+- NSE corporate actions: `https://nsearchives.nseindia.com/content/RSS/Corporate_action.xml`
+- NSE shareholding patterns: `https://nsearchives.nseindia.com/content/RSS/Shareholding_Pattern.xml`
+- NSE annual reports: `https://nsearchives.nseindia.com/content/RSS/Annual_Reports.xml`
+- NSE daily buybacks: `https://nsearchives.nseindia.com/content/RSS/Daily_Buyback.xml`
+- NSE circulars: `https://nsearchives.nseindia.com/content/RSS/Circulars.xml`
+- BSE corporate announcements: `https://www.bseindia.com/data/xml/announcements.xml`
+- SEBI press releases, circulars and orders: `https://www.sebi.gov.in/sebirss.xml`
+- RBI press releases: `https://www.rbi.org.in/pressreleases_rss.xml`
 
-- Economic Times Markets (`economic-times`)
-- Mint Markets (`mint`)
-- Business Standard Markets (`business-standard`)
+NSE's official RSS directory describes its exchange update feeds. SEBI and RBI also publish official RSS documentation. BSE's announcement XML address is discoverable in independent feed directories; confirm the deployed monitor reports it online before treating it as operational.
 
-Only enable a newspaper connector after obtaining written permission for public aggregation/syndication from that publisher. Add its ID to `LICENSED_PUBLISHERS` after permission is granted. Do not use a publisher's personal RSS reader permission as permission to operate a public news aggregator. This app links to the original publisher and does not scrape full article pages. It only uses feed-provided headlines, short descriptions and image URLs from sources whose connector is enabled and permitted.
+### Major financial newspapers and publishers
+
+The Publisher Directory includes direct links for The Economic Times, Mint, Business Standard, Financial Express, Moneycontrol, The Hindu BusinessLine, CNBC-TV18, NDTV Profit and Business Today.
+
+Automatic connectors for The Economic Times, Mint and Business Standard are **disabled by default**. Enable them only after receiving the publisher's written approval for public aggregation/syndication. Mint and The Economic Times explicitly limit free RSS access to personal/non-commercial use; Financial Express states that reuse requires syndication/licence fees and express permission. Moneycontrol's terms restrict automated extraction and redistribution. Financial Express remains link-only until a licensed feed URL and permission are available. BusinessLine, CNBC-TV18, NDTV Profit and Business Today remain direct-link sources because a permitted RSS endpoint has not been verified here.
+
+Do not treat a publicly readable RSS URL as a public republication licence. Do not scrape article pages or republish full article text, photos or paywalled material. The app uses feed metadata only where a connector is enabled and permitted, and opens the publisher's original article page.
+
+To enable an approved connector, obtain written permission and set `LICENSED_PUBLISHERS` in Vercel to the approved IDs, such as `economic-times,mint`. The feed URL and per-publisher host allowlists are in `api/lib/sources.js`. Only enable rights that the publisher has explicitly granted.
 
 ## Local setup
 
-Requires Node.js 20 or newer and a Vercel account for the serverless routes.
+Requirements: Node.js 20 or newer and the Vercel CLI.
 
 ```bash
 npm install
@@ -38,47 +54,56 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open the local URL printed by Vercel CLI. To run the offline test suite and JavaScript syntax checks:
+Use the local URL printed by Vercel CLI. Opening `index.html` directly from disk renders the shell, but cannot run `/api` functions or retrieve feeds. To run checks:
 
 ```bash
 npm test
 npm run check
 ```
 
-## Vercel deployment
+## Deploy to Vercel Hobby
 
-1. Put this folder in a Git repository and import it into Vercel.
+1. Put this folder at the root of a Git repository and import it into Vercel.
 2. Use Node.js 20 or newer.
-3. Add the environment variables below in Project Settings → Environment Variables.
-4. Deploy. Confirm that Vercel Schedules is enabled for the project/team and that the schedule trigger is registered successfully.
-5. Verify `/api/news`, `/api/health`, and the Source Monitor panel after deployment.
+3. Add environment variables in Vercel Project Settings. Never commit `.env.local` or credentials.
+4. Deploy and confirm the schedule appears in the Vercel deployment's Schedules view.
+5. Verify `/api/news`, `/api/health` and the Source Monitor in the deployed browser.
+6. Enable Vercel Firewall/rate-limit rules for public `/api/*` routes. Use Deployment Protection for private use.
 
-`vercel.json` schedules `api/refresh` hourly at minute zero in `Asia/Kolkata`. Vercel Hobby Schedules may execute within a 15-minute jitter window, so this is hourly scheduling, not an exact-to-the-minute guarantee. The homepage also checks for new headlines when opened and polls the API every ten minutes while a tab is active.
+`vercel.json` schedules `/api/refresh` hourly at minute zero in `Asia/Kolkata`. Vercel Hobby Schedules use a 15-minute jitter window, so the schedule is hourly, not exact-to-the-minute. The open website polls the API every ten minutes and refreshes after returning from inactivity.
 
 ### Environment variables
 
-Copy `.env.example` and add real credentials in Vercel settings. Never commit `.env.local`.
-
-- `UPSTASH_REDIS_REST_URL`: recommended for a shared snapshot across serverless functions.
-- `UPSTASH_REDIS_REST_TOKEN`: matching Upstash REST token. With both configured, the hourly worker stores the news snapshot and the website reads the same snapshot. Without Redis, the site fetches feeds when the API is called and only has a best-effort warm-instance cache; the scheduled worker cannot share that cache across isolated functions.
-- `LICENSED_PUBLISHERS`: optional comma-separated IDs from the permission-gated newspaper list. Set only after written publisher approval, e.g. `economic-times,mint`.
+- `UPSTASH_REDIS_REST_URL`: Upstash Redis REST endpoint, recommended for a shared snapshot across Vercel serverless instances.
+- `UPSTASH_REDIS_REST_TOKEN`: matching Upstash REST token. Configure both to make the hourly worker's snapshot visible to independent `/api/news` instances. Without both values, the site remains usable and fetches feeds on demand, but the scheduled worker's warm-instance memory is not shared with independent serverless instances.
+- `LICENSED_PUBLISHERS`: comma-separated approved publisher IDs (`economic-times,mint,business-standard`). Leave empty unless you have written public aggregation/syndication approval.
 
 ## API routes
 
-- `GET /api/news`: current normalized snapshot. `?refresh=1` asks the function to refresh feeds now.
-- `GET /api/health`: runs feed checks and tests a sample of recent article links.
-- `POST /api/refresh`: private Vercel Schedule trigger. Do not call from the browser.
+- `GET /api/news`: returns the latest normalised snapshot. `?refresh=1` forces a feed refresh and is rate-limited.
+- `GET /api/health`: returns feed checks and sampled article-link checks. `?refresh=1` first requests a fresh snapshot.
+- `POST /api/refresh`: private Vercel Schedules entrypoint. Do not call it from browser code.
 
-The source-health test deliberately checks up to eight current article URLs, not every article in a publisher archive. Publishers may block automated HEAD/Range requests, use bot protection, or temporarily throttle requests. A `restricted` or `unverified` result is not proof that the article is broken; open the original link in a normal browser to confirm.
+The health test checks a recent article URL from every enabled publisher when a current story exists, then checks additional links up to its bounded sample limit. It does not crawl every article in a publisher archive or imply that each NSE feed is a separate publisher. Some sites block `HEAD` requests, use bot checks or throttle automated clients. A `restricted` or `unverified` result is not proof that an article is broken; open the original publisher link in a normal browser to confirm.
 
-## Operational limits
+## Operational and security limits
 
-- This is a headline discovery service, not a real-time quote terminal, exchange data feed, or investment-advice service.
-- Feed availability, publication timing and image availability are controlled by the source publishers.
-- No system can guarantee that a third-party publisher's website will always respond. The app reports connection health and fails safely.
-- The built-in per-instance API rate limit is a best-effort guard, not a distributed WAF. For a public production deployment, enable Vercel Firewall/WAF rules and keep Upstash credentials private.
-- Browser reading-list data is stored locally on the user's device. It is not synced between devices.
+- This is a headline discovery/reading service, not a live quote terminal, order system, trading platform or investment-advice service.
+- Feed availability, publication timing, feed structure and image availability remain controlled by publishers and exchanges. No code can guarantee that third-party sites will always respond.
+- The dependency-free parser supports standard RSS/Atom patterns. If a publisher changes its XML, the monitor will show a feed issue until the connector is updated.
+- The built-in API rate limit is per serverless instance. It is defence-in-depth, not a distributed WAF. Enable Vercel Firewall/rate limiting for public deployment.
+- No site can be guaranteed completely "hack-proof". Keep dependencies current, keep credentials in Vercel environment variables, review logs, use deployment protection when appropriate and enable a managed WAF.
+- The browser reading list is stored locally on the device and is not synced between devices.
 
-## License and branding
+## QA
 
-The code is a custom editorial design and is not affiliated with The Wall Street Journal or any Indian publisher. It takes broad inspiration from traditional financial newspapers without copying their logos, trade dress, articles or photographs.
+```bash
+npm test
+npm run check
+```
+
+See `QA_REPORT.md` for the automated tests and static checks run during this revision. Live publisher connectivity, deployed browser rendering and scheduled execution must be verified after deployment because external DNS, publisher access controls and hosting configuration cannot be fully tested in an offline build environment.
+
+## Branding
+
+Market Ledger is an independent publication index. Its visual system is inspired by traditional financial newspapers, not a reproduction of The Wall Street Journal's logo or proprietary trade dress. It is not affiliated with NSE, BSE, SEBI, RBI or any listed publisher.
