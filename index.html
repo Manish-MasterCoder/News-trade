@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en-IN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta name="description" content="A carefully sourced Indian markets and financial news desk. Read attributed headlines, follow original publisher links and monitor source health.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Market Ledger | Indian Markets & Finance">
+  <meta property="og:description" content="Publisher-attributed Indian market headlines, financial news sections and source health monitoring.">
+  <meta name="twitter:card" content="summary">
+  <title>Market Ledger | Indian Markets & Finance</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="topline">
+    <div class="topline-inner">
+      <span class="edition">INDIA EDITION</span>
+      <span class="topline-divider" aria-hidden="true"></span>
+      <span id="today-date" class="today-date">Loading date…</span>
+      <span class="topline-note">Independent market news index · Publisher-attributed links</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <span aria-hidden="true">◐</span><span class="theme-label">Dark mode</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="masthead wrap">
+    <div class="masthead-kicker">THE DAILY FINANCIAL RECORD</div>
+    <div class="masthead-row">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">ML</div>
+        <div>
+          <p class="brand-title">Market Ledger</p>
+          <p class="brand-subtitle">India’s markets, companies & economy</p>
+        </div>
+      </div>
+      <div class="masthead-meta">
+        <span class="live-indicator"><span class="live-dot"></span> NEWS DESK</span>
+        <span class="meta-divider"></span>
+        <span>IST · India</span>
+        <span class="meta-divider"></span>
+        <span id="last-updated">Waiting for first update</span>
+      </div>
+    </div>
+    <div class="masthead-rule"></div>
+  </header>
+
+  <section class="market-band" aria-label="Market news status">
+    <div class="wrap market-band-inner">
+      <div class="market-band-label"><span class="band-symbol">●</span> MARKET WIRE</div>
+      <p>Headlines from exchanges, regulators and authorised financial publishers</p>
+      <div class="market-band-right"><span id="feed-count">Checking sources</span><span class="band-separator">/</span><span>Auto refresh enabled</span></div>
+    </div>
+  </section>
+
+  <nav class="category-nav" aria-label="News categories">
+    <div class="wrap nav-inner">
+      <button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="category-links">Sections <span aria-hidden="true">⌄</span></button>
+      <div class="category-links" id="category-links">
+        <button class="nav-link active" type="button" data-category="All">Top Stories</button>
+        <button class="nav-link" type="button" data-category="Markets & Indices">Markets</button>
+        <button class="nav-link" type="button" data-category="Stocks & Companies">Companies</button>
+        <button class="nav-link" type="button" data-category="Economy & Policy">Economy</button>
+        <button class="nav-link" type="button" data-category="Banking & Finance">Banking</button>
+        <button class="nav-link" type="button" data-category="IPO & Listings">IPO</button>
+        <button class="nav-link" type="button" data-category="Mutual Funds & ETFs">Funds & ETFs</button>
+        <button class="nav-link" type="button" data-category="Commodities & Currency">Commodities</button>
+        <button class="nav-link" type="button" data-category="Global Markets">Global</button>
+        <button class="nav-link" type="button" data-category="Regulation & Filings">Regulation</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="wrap main-content">
+    <section class="lead-section" aria-labelledby="lead-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">THE FRONT PAGE</p>
+          <h1 id="lead-heading">The market, in focus.</h1>
+        </div>
+        <div class="front-page-date" id="front-page-date">TODAY’S EDITION</div>
+      </div>
+      <div class="lead-grid">
+        <article class="lead-story" id="lead-story" aria-live="polite">
+          <div class="lead-placeholder">
+            <span class="placeholder-kicker">MARKET LEDGER</span>
+            <h2>Building your market briefing</h2>
+            <p>Checking official market and regulatory feeds for the latest headlines.</p>
+          </div>
+        </article>
+        <aside class="lead-rail" aria-label="Latest briefings">
+          <div class="rail-heading"><span>THE LATEST</span><span class="rail-rule"></span></div>
+          <div id="latest-rail" class="latest-rail">
+            <p class="muted-copy">New headlines will appear here after the feeds respond.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="control-deck" aria-label="Find and filter news">
+      <div class="control-title">
+        <span class="eyebrow">NEWSROOM</span>
+        <h2 id="results-heading">Latest market intelligence</h2>
+      </div>
+      <div class="control-actions">
+        <label class="search-box">
+          <span class="sr-only">Search headlines</span>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Search companies, topics or headlines" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <label class="sort-control">
+          <span class="sr-only">Sort articles</span>
+          <select id="sort-select">
+            <option value="top">Top stories</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </label>
+        <button class="filter-chip" id="saved-filter" type="button" aria-pressed="false">☆ Saved <span id="saved-count">0</span></button>
+        <button class="refresh-button" id="refresh-button" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+      </div>
+    </section>
+
+    <div class="content-layout">
+      <div class="feed-column">
+        <div class="feed-status-row">
+          <p id="feed-status" class="feed-status" aria-live="polite">Connecting to news sources…</p>
+          <p class="feed-status-right">One story · one primary section</p>
+        </div>
+        <div id="news-grid" class="news-grid" aria-live="polite" aria-busy="true">
+          <div class="skeleton-card"><span></span><span></span><span></span></div>
+          <div class="skeleton-card"><span></span><span></span><span></span></div>
+          <div class="skeleton-card"><span></span><span></span><span></span></div>
+        </div>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">⌕</span>
+          <h3>No stories match this view</h3>
+          <p>Try another section or clear your search.</p>
+          <button class="text-button" id="clear-filters" type="button">Clear filters</button>
+        </div>
+        <div class="load-more-wrap"><button id="load-more" class="load-more" type="button" hidden>Load more stories</button></div>
+      </div>
+
+      <aside class="sidebar">
+        <section class="sidebar-card briefing-card">
+          <div class="sidebar-card-head"><span class="eyebrow">THE EDITOR’S NOTE</span><span class="tiny-rule"></span></div>
+          <h3>Facts first. Context always.</h3>
+          <p>Market Ledger is a reading desk, not a trading terminal. Headlines stay credited to their publishers and open at the original source.</p>
+          <div class="note-signoff">THE NEWS DESK</div>
+        </section>
+
+        <section class="sidebar-card source-card">
+          <div class="sidebar-card-head"><span class="eyebrow">SOURCE MONITOR</span><span class="status-led" id="health-led"></span></div>
+          <h3>Connection health</h3>
+          <p class="source-summary" id="source-summary">Waiting for source checks.</p>
+          <div id="source-mini-list" class="source-mini-list">
+            <div class="source-mini-row"><span>Official feeds</span><span class="status-pill pending">Checking</span></div>
+          </div>
+          <button id="run-health" class="outline-button" type="button">Run full health test <span aria-hidden="true">↗</span></button>
+          <p class="health-footnote">Tests feed availability and a sample of article links. Publisher access controls may limit verification.</p>
+        </section>
+
+        <section class="sidebar-card saved-card">
+          <div class="sidebar-card-head"><span class="eyebrow">YOUR READING LIST</span><span class="tiny-rule"></span></div>
+          <h3>Saved stories</h3>
+          <p>Keep a personal reading list on this device.</p>
+          <button id="open-saved" class="text-button" type="button">View saved stories <span aria-hidden="true">→</span></button>
+        </section>
+
+        <section class="sidebar-card publisher-card">
+          <div class="sidebar-card-head"><span class="eyebrow">PUBLISHER DIRECTORY</span><span class="tiny-rule"></span></div>
+          <h3>Trusted reading sources</h3>
+          <div class="publisher-links">
+            <a href="https://www.economictimes.indiatimes.com/markets" target="_blank" rel="noopener noreferrer">Economic Times <span>↗</span></a>
+            <a href="https://www.livemint.com/market" target="_blank" rel="noopener noreferrer">Mint <span>↗</span></a>
+            <a href="https://www.business-standard.com/markets" target="_blank" rel="noopener noreferrer">Business Standard <span>↗</span></a>
+            <a href="https://www.moneycontrol.com/news/business/markets/" target="_blank" rel="noopener noreferrer">Moneycontrol <span>↗</span></a>
+            <a href="https://www.financialexpress.com/market/" target="_blank" rel="noopener noreferrer">Financial Express <span>↗</span></a>
+            <a href="https://www.thehindubusinessline.com/markets/" target="_blank" rel="noopener noreferrer">BusinessLine <span>↗</span></a>
+            <a href="https://www.cnbctv18.com/market/" target="_blank" rel="noopener noreferrer">CNBC-TV18 <span>↗</span></a>
+          </div>
+          <p class="health-footnote">Publisher feeds that require syndication rights remain disabled until approved.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="source-drawer" id="source-drawer" aria-labelledby="source-drawer-title" hidden>
+      <div class="drawer-head"><div><p class="eyebrow">AUTOMATED DIAGNOSTICS</p><h2 id="source-drawer-title">Feed & article connection report</h2></div><button id="close-health" class="icon-button" aria-label="Close health report" type="button">×</button></div>
+      <p class="drawer-caption" id="health-checked-at">A check runs automatically when the site opens.</p>
+      <div id="health-report" class="health-report"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-main">
+      <div class="footer-brand"><span class="footer-monogram">ML</span><div><strong>Market Ledger</strong><small>India · Markets · Companies · Economy</small></div></div>
+      <p class="footer-disclaimer">Market Ledger is an independent news index. It does not provide investment advice, stock recommendations, live exchange quotes or guarantees of market performance. Verify information with the original publisher and official filings before making financial decisions.</p>
+      <div class="footer-meta"><span>© <span id="copyright-year"></span> Market Ledger</span><span>Built for clarity, not noise.</span></div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

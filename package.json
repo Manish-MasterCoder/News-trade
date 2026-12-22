@@ -1,0 +1,17 @@
+{
+  "name": "market-ledger-india",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npx vercel dev",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check app.js && node --check api/news.js && node --check api/health.js && node --check api/refresh.js && node --check api/lib/news-core.js && node --check api/lib/sources.js"
+  },
+  "dependencies": {
+    "@vercel/schedules": "0.0.4"
+  }
+}
